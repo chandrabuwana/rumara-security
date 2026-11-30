@@ -168,6 +168,8 @@ class CurrentShiftData {
   final String? shiftDate;
   final String? location;
   final bool isOnLeave;
+  final String? endTime;
+  final String? residenceName;
 
   const CurrentShiftData({
     required this.id,
@@ -182,6 +184,8 @@ class CurrentShiftData {
     this.shiftDate,
     this.location,
     this.isOnLeave = false,
+    this.endTime,
+    this.residenceName,
   });
 }
 

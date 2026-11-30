@@ -1075,6 +1075,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         'shiftDate': shift.shiftDate,
         'location': shift.location,
         'isOnLeave': shift.isOnLeave,
+        'endTime': shift.endTime,
+        'residenceName': shift.residenceName,
         'cachedAt': DateTime.now().toIso8601String(),
       });
       await SecurityManager.storeSecurely('cached_current_shift', shiftJson);
@@ -1111,6 +1113,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         shiftDate: data['shiftDate'],
         location: data['location'],
         isOnLeave: data['isOnLeave'] ?? false,
+        endTime: data['endTime'],
+        residenceName: data['residenceName'],
         listPersonel: const [], // Empty list for cached data
       );
     } catch (e) {

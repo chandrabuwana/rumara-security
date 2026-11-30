@@ -17,13 +17,21 @@ import 'visitor_scan_page.dart';
 import 'walk_in_form_page.dart';
 
 class VisitorHomePage extends StatelessWidget {
-  const VisitorHomePage({super.key, required this.access});
+  const VisitorHomePage({super.key, required this.access, this.startAction});
 
   final GateAccess access;
+  final String? startAction;
 
-  static Future<void> open(BuildContext context, GateAccess access) {
+  static Future<void> open(
+    BuildContext context,
+    GateAccess access, {
+    String? startAction,
+  }) {
     return Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => VisitorHomePage(access: access)),
+      MaterialPageRoute(
+        builder: (_) =>
+            VisitorHomePage(access: access, startAction: startAction),
+      ),
     );
   }
 
@@ -41,16 +49,17 @@ class VisitorHomePage extends StatelessWidget {
           ),
           BlocProvider(create: (_) => VisitorActionCubit(repository)),
         ],
-        child: _VisitorHomeView(access: access),
+        child: _VisitorHomeView(access: access, startAction: startAction),
       ),
     );
   }
 }
 
 class _VisitorHomeView extends StatefulWidget {
-  const _VisitorHomeView({required this.access});
+  const _VisitorHomeView({required this.access, this.startAction});
 
   final GateAccess access;
+  final String? startAction;
 
   @override
   State<_VisitorHomeView> createState() => _VisitorHomeViewState();
@@ -59,6 +68,22 @@ class _VisitorHomeView extends StatefulWidget {
 class _VisitorHomeViewState extends State<_VisitorHomeView> {
   VisitorGateRepository get _repository =>
       context.read<VisitorGateRepository>();
+
+  @override
+  void initState() {
+    super.initState();
+    final action = widget.startAction;
+    if (action == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (action == VisitorFlowAction.scan) {
+        _openScanner();
+      } else if (action == VisitorFlowAction.walkIn &&
+          widget.access.visitorCreate) {
+        _openWalkIn();
+      }
+    });
+  }
 
   Future<void> _openScanner() async {
     final code = await Navigator.of(context).push<String>(

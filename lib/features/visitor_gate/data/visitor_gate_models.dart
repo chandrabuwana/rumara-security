@@ -167,6 +167,7 @@ class VisitorSummary {
     this.inside = 0,
     this.out = 0,
     this.pending = 0,
+    this.overstay = 0,
   });
 
   factory VisitorSummary.fromJson(Map<String, dynamic>? json) {
@@ -175,6 +176,7 @@ class VisitorSummary {
       inside: GateJson.integer(json, 'Inside'),
       out: GateJson.integer(json, 'OutToday'),
       pending: GateJson.integer(json, 'Pending'),
+      overstay: GateJson.integer(json, 'Overstay'),
     );
   }
 
@@ -182,6 +184,7 @@ class VisitorSummary {
   final int inside;
   final int out;
   final int pending;
+  final int overstay;
 }
 
 class VisitorGateItem {

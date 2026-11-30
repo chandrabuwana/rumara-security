@@ -129,6 +129,9 @@ class CctvEmergencyItem {
     this.category,
     this.dispatchedAt,
     this.thumbnailUrl,
+    this.status,
+    this.acceptedAt,
+    this.officerName,
   });
 
   factory CctvEmergencyItem.fromJson(Map<String, dynamic> json) {
@@ -143,6 +146,9 @@ class CctvEmergencyItem {
       category: GateJson.text(json, 'ReportCategory'),
       dispatchedAt: GateJson.date(json, 'DispatchedAt'),
       thumbnailUrl: GateJson.text(json, 'ThumbnailUrl'),
+      status: GateJson.text(json, 'Status'),
+      acceptedAt: GateJson.date(json, 'AcceptedAt'),
+      officerName: GateJson.text(json, 'OfficerName'),
     );
   }
 
@@ -156,6 +162,13 @@ class CctvEmergencyItem {
   final String? category;
   final DateTime? dispatchedAt;
   final String? thumbnailUrl;
+  final String? status;
+  final DateTime? acceptedAt;
+  final String? officerName;
+
+  bool get isAccepted =>
+      acceptedAt != null || status?.toUpperCase() == 'ACCEPTED';
+  bool get isResolved => status?.toUpperCase() == 'RESOLVED';
 }
 
 class CctvStreamSession {

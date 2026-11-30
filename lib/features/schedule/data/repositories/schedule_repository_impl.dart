@@ -465,6 +465,8 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
         shiftDate: response.data!.shiftDate,
         location: response.data!.location,
         isOnLeave: response.data!.isOnLeave,
+        endTime: response.data!.endTime,
+        residenceName: response.data!.residenceName,
       );
 
       print('[ScheduleRepository] ✅ Found current shift: ${currentShift.name}');

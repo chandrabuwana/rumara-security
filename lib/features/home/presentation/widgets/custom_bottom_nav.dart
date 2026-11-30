@@ -1,139 +1,112 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:guardify_app/core/design/colors.dart';
+
+import 'emergency_hold_button.dart';
 
 class CustomBottomNav extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
   final VoidCallback? onEmergencyPressed;
+  final int notificationCount;
 
   const CustomBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
     this.onEmergencyPressed,
+    this.notificationCount = 0,
   });
+
+  static const _active = Color(0xFF0B3D91);
+  static const _inactive = Color(0xFF56627A);
+  static const _danger = Color(0xFFB4232A);
 
   @override
   Widget build(BuildContext context) {
-    // Get system navigation bar padding for Android
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          height: 80.h + bottomPadding,
-          padding: EdgeInsets.only(bottom: bottomPadding),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 10,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              // Left side - 2 nav items
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildNavItem(
-                      icon: Icons.home_outlined,
-                      activeIcon: Icons.home,
-                      label: 'Beranda',
-                      index: 0,
-                      isActive: currentIndex == 0,
-                    ),
-                    _buildNavItem(
-                      icon: Icons.calendar_today_outlined,
-                      activeIcon: Icons.calendar_today,
-                      label: 'Kalender',
-                      index: 1,
-                      isActive: currentIndex == 1,
-                    ),
-                  ],
-                ),
-              ),
-              // Center space for emergency button (overlay)
-              SizedBox(width: 70.w),
-              // Right side - 2 nav items
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildNavItem(
-                      icon: Icons.chat_bubble_outline,
-                      activeIcon: Icons.chat_bubble,
-                      label: 'Pesan',
-                      index: 2,
-                      isActive: currentIndex == 2,
-                    ),
-                    _buildNavItem(
-                      icon: Icons.notifications_outlined,
-                      activeIcon: Icons.notifications,
-                      label: 'Notifikasi',
-                      index: 3,
-                      isActive: currentIndex == 3,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        // Emergency button overlay (centered, elevated)
-        Positioned(
-          left: 0,
-          right: 0,
-          top: -30.h,
-          child: Center(
-            child: GestureDetector(
-              onTap: onEmergencyPressed,
-              child: Container(
-                width: 70.w,
-                height: 70.w,
-                decoration: BoxDecoration(
-                  color: errorColor,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.25),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                      spreadRadius: 2,
-                    ),
-                    BoxShadow(
-                      color: errorColor.withValues(alpha: 0.4),
-                      blurRadius: 15,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Container(
-                    width: 45.w,
-                    height: 45.w,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.warning,
-                      color: errorColor,
-                      size: 28.sp,
-                    ),
+    final lift = 30.h;
+    final barHeight = 84.h + bottomPadding;
+
+    return SizedBox(
+      height: lift + barHeight,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: barHeight,
+            child: Container(
+              padding: EdgeInsets.fromLTRB(6.w, 10.h, 6.w, bottomPadding),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: Color(0xFFE1E6EF))),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x1F0A2A66),
+                    blurRadius: 24,
+                    offset: Offset(0, -8),
+                    spreadRadius: -16,
                   ),
-                ),
+                ],
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildNavItem(
+                    icon: Icons.home_outlined,
+                    activeIcon: Icons.home_rounded,
+                    label: 'Beranda',
+                    index: 0,
+                  ),
+                  _buildNavItem(
+                    icon: Icons.calendar_today_outlined,
+                    activeIcon: Icons.calendar_today,
+                    label: 'Kalender',
+                    index: 1,
+                  ),
+                  const Expanded(child: SizedBox.shrink()),
+                  _buildNavItem(
+                    icon: Icons.chat_bubble_outline,
+                    activeIcon: Icons.chat_bubble,
+                    label: 'Pesan',
+                    index: 2,
+                  ),
+                  _buildNavItem(
+                    icon: Icons.notifications_none_rounded,
+                    activeIcon: Icons.notifications_rounded,
+                    label: 'Notifikasi',
+                    index: 3,
+                    badge: notificationCount,
+                  ),
+                ],
               ),
             ),
           ),
-        ),
-      ],
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  EmergencyHoldButton(onTriggered: onEmergencyPressed),
+                  4.verticalSpace,
+                  Text(
+                    'Darurat',
+                    style: TextStyle(
+                      fontSize: 11.5.sp,
+                      fontWeight: FontWeight.w800,
+                      color: _danger,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -142,32 +115,61 @@ class CustomBottomNav extends StatelessWidget {
     required IconData activeIcon,
     required String label,
     required int index,
-    required bool isActive,
+    int badge = 0,
   }) {
+    final isActive = currentIndex == index;
+    final color = isActive ? _active : _inactive;
     return Expanded(
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () => onTap(index),
-        child: Container(
-          color: Colors.transparent,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                isActive ? activeIcon : icon,
-                color: isActive ? primaryColor : neutral50,
-                size: 24,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 26.r,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  Icon(isActive ? activeIcon : icon, color: color, size: 24.r),
+                  if (badge > 0)
+                    Positioned(
+                      top: -6.r,
+                      left: 14.r,
+                      child: Container(
+                        constraints: BoxConstraints(minWidth: 18.r),
+                        height: 18.r,
+                        padding: EdgeInsets.symmetric(horizontal: 4.r),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE5484D),
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          badge > 99 ? '99+' : '$badge',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                  color: isActive ? primaryColor : neutral50,
-                ),
+            ),
+            4.verticalSpace,
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5.sp,
+                fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
+                color: color,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

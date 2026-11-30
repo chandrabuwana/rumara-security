@@ -54,6 +54,27 @@ class CctvMonitoringRepository {
         .toList();
   }
 
+  Future<List<CctvEmergencyItem>> activeEmergencies() async {
+    final body = await GateResponse.run(
+      () => _dio.post(
+        '$_base/emergency-calls/list',
+        data: _paging([
+          {'Field': 'status', 'Search': 'ACTIVE'},
+        ], length: 10),
+      ),
+    );
+    return GateJson.list(body, 'List')
+        .map(CctvEmergencyItem.fromJson)
+        .where((item) => item.code.isNotEmpty && !item.isResolved)
+        .toList();
+  }
+
+  Future<void> resolveEmergency(String code) async {
+    await GateResponse.run(
+      () => _dio.put('$_base/emergency-calls/$code/resolve'),
+    );
+  }
+
   Future<void> acceptEmergency(String code, String officerUserId) async {
     await GateResponse.run(
       () => _dio.put(

@@ -68,6 +68,8 @@ CurrentShiftDataModel _$CurrentShiftDataModelFromJson(
           shiftDate: $checkedConvert('ShiftDate', (v) => v as String?),
           location: $checkedConvert('Location', (v) => v as String?),
           isOnLeave: $checkedConvert('IsOnLeave', (v) => v as bool? ?? false),
+          endTime: $checkedConvert('EndTime', (v) => v as String?),
+          residenceName: $checkedConvert('ResidenceName', (v) => v as String?),
         );
         return val;
       },
@@ -83,7 +85,9 @@ CurrentShiftDataModel _$CurrentShiftDataModelFromJson(
         'idShiftDetail': 'IdShiftDetail',
         'shiftDate': 'ShiftDate',
         'location': 'Location',
-        'isOnLeave': 'IsOnLeave'
+        'isOnLeave': 'IsOnLeave',
+        'endTime': 'EndTime',
+        'residenceName': 'ResidenceName'
       },
     );
 
@@ -102,4 +106,6 @@ Map<String, dynamic> _$CurrentShiftDataModelToJson(
       'ShiftDate': instance.shiftDate,
       'Location': instance.location,
       'IsOnLeave': instance.isOnLeave,
+      'EndTime': instance.endTime,
+      'ResidenceName': instance.residenceName,
     };

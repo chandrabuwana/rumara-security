@@ -74,6 +74,12 @@ class CurrentShiftDataModel {
   @JsonKey(name: 'IsOnLeave')
   final bool isOnLeave;
 
+  @JsonKey(name: 'EndTime')
+  final String? endTime;
+
+  @JsonKey(name: 'ResidenceName')
+  final String? residenceName;
+
   CurrentShiftDataModel({
     required this.id,
     required this.name,
@@ -87,6 +93,8 @@ class CurrentShiftDataModel {
     this.shiftDate,
     this.location,
     this.isOnLeave = false,
+    this.endTime,
+    this.residenceName,
   });
 
   factory CurrentShiftDataModel.fromJson(Map<String, dynamic> json) =>
