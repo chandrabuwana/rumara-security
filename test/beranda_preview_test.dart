@@ -267,14 +267,16 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(screen);
+    await tester.pumpWidget(
+      RepaintBoundary(key: const ValueKey('preview-root'), child: screen),
+    );
     if (settle) {
       await tester.pumpAndSettle();
     } else {
       await tester.pump(const Duration(milliseconds: 300));
     }
     await expectLater(
-      find.byType(MaterialApp),
+      find.byKey(const ValueKey('preview-root')),
       matchesGoldenFile('goldens/$name.png'),
     );
   }
