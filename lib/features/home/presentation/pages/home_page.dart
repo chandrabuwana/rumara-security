@@ -36,6 +36,8 @@ import '../../../bmi/presentation/pages/bmi_navigation_page.dart';
 import '../../../panic_button/presentation/pages/panic_verification_page.dart';
 import '../../../panic_button/presentation/pages/panic_button_history_page.dart';
 import '../../../panic_button/presentation/bloc/panic_button_bloc.dart';
+import '../../../../core/branding/residence_branding.dart';
+import '../../../../core/branding/residence_branding_controller.dart';
 import '../../../company_regulations/presentation/pages/company_regulations_page.dart';
 import '../../../company_regulations/presentation/bloc/document_bloc.dart';
 import '../../../patrol/presentation/pages/patrol_detail_page.dart';
@@ -266,6 +268,7 @@ class __HomePageViewState extends State<_HomePageView> {
     super.initState();
     _loadGateAccess();
     _loadUnreadCount();
+    unawaited(ResidenceBrandingController.instance.refresh());
     _timer = Timer.periodic(const Duration(seconds: 30), (timer) {
       if (mounted) setState(() {});
     });
@@ -437,6 +440,7 @@ class __HomePageViewState extends State<_HomePageView> {
     bloc.add(const HomeInitialEvent());
     setState(() => _refreshTick++);
     _loadGateAccess();
+    unawaited(ResidenceBrandingController.instance.refresh());
     await Future.wait([
       _loadUnreadCount(),
       next.timeout(const Duration(seconds: 20), onTimeout: () => bloc.state),
@@ -865,13 +869,18 @@ class __HomePageViewState extends State<_HomePageView> {
                         40.verticalSpace,
                       ]
                     : [
-                  SecurityHomeHeader(
+                  ValueListenableBuilder<ResidenceBranding>(
+                    valueListenable:
+                        ResidenceBrandingController.instance.branding,
+                    builder: (context, branding, _) => SecurityHomeHeader(
+                    branding: branding,
                     name: state.userProfile.name,
                     photoUrl: state.userProfile.profileImageUrl,
                     placeText: _placeText(state),
                     unreadCount: _unreadCount,
                     onAvatarTap: () => _navigateToProfile(context, state.userProfile),
                     onBellTap: _openNotifications,
+                  ),
                   ),
                   Transform.translate(
                     offset: Offset(0, -70.h),

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/branding/residence_brand_widgets.dart';
+import '../../../../core/branding/residence_branding.dart';
+
 class SecurityHomeHeader extends StatelessWidget {
   const SecurityHomeHeader({
     super.key,
@@ -11,7 +14,10 @@ class SecurityHomeHeader extends StatelessWidget {
     this.unreadCount = 0,
     required this.onAvatarTap,
     required this.onBellTap,
+    this.branding = ResidenceBranding.none,
   });
+
+  final ResidenceBranding branding;
 
   final String name;
   final String? photoUrl;
@@ -90,31 +96,7 @@ class SecurityHomeHeader extends StatelessWidget {
                           height: 1.2,
                         ),
                       ),
-                      if (placeText != null && placeText!.isNotEmpty)
-                        Padding(
-                          padding: EdgeInsets.only(top: 2.h),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_outlined,
-                                size: 13.sp,
-                                color: Colors.white.withValues(alpha: 0.85),
-                              ),
-                              4.horizontalSpace,
-                              Expanded(
-                                child: Text(
-                                  placeText!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.85),
-                                    fontSize: 12.5.sp,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      _place(),
                     ],
                   ),
                 ),
@@ -124,6 +106,53 @@ class SecurityHomeHeader extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _place() {
+    final place = placeText?.trim() ?? '';
+    final branded = branding.isActive;
+    final text = place.isNotEmpty ? place : (branded ? branding.title : '');
+    if (text.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.only(top: branded ? 6.h : 2.h),
+      child: Row(
+        children: [
+          if (branded)
+            Container(
+              width: 24.r,
+              height: 24.r,
+              padding: EdgeInsets.all(2.r),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(7.r),
+              ),
+              child: ResidenceLogo(
+                branding: branding,
+                size: 20.r,
+                radius: 5.r,
+              ),
+            )
+          else
+            Icon(
+              Icons.location_on_outlined,
+              size: 13.sp,
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
+          (branded ? 8 : 4).horizontalSpace,
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.85),
+                fontSize: 12.5.sp,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

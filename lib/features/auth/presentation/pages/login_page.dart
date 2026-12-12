@@ -9,6 +9,9 @@ import '../../../../core/design/colors.dart';
 import '../../../../core/design/styles.dart';
 import '../../../../core/design/branding_config.dart';
 import '../../../../core/design/brand_logo.dart';
+import '../../../../core/branding/residence_brand_widgets.dart';
+import '../../../../core/branding/residence_branding.dart';
+import '../../../../core/branding/residence_branding_controller.dart';
 import '../../../../core/di/injection.dart';
 import '../../domain/usecases/login_use_case.dart';
 import '../bloc/auth_bloc.dart';
@@ -28,8 +31,64 @@ class _LoginPageState extends State<LoginPage> {
   bool _isPasswordVisible = false;
   bool _rememberMe = false;
 
+  ResidenceBranding get _branding =>
+      ResidenceBrandingController.instance.branding.value;
+
+  @override
+  void initState() {
+    super.initState();
+    ResidenceBrandingController.instance.branding.addListener(_onBranding);
+  }
+
+  void _onBranding() {
+    if (mounted) setState(() {});
+  }
+
+  List<Widget> _top() {
+    final branding = _branding;
+    if (branding.isActive) {
+      return [
+        36.verticalSpace,
+        CoLoginBrandCard(branding: branding),
+        24.verticalSpace,
+      ];
+    }
+    return [
+      30.verticalSpace,
+      Container(
+        width: 80.w,
+        height: 80.h,
+        padding: EdgeInsets.all(16.r),
+        decoration: const BoxDecoration(shape: BoxShape.circle),
+        child: BrandLogo(BrandingController.instance.logo),
+      ),
+      Text(
+        'Masuk Ke Akun\nAnda',
+        textAlign: TextAlign.center,
+        style: TS.headlineLarge.copyWith(color: Colors.white, height: 1.2),
+      ),
+      16.verticalSpace,
+      Text(
+        'Masukkan NRP dan password untuk masuk ke aplikasi',
+        textAlign: TextAlign.center,
+        style: TS.bodyLarge.copyWith(color: Colors.white),
+      ),
+      30.verticalSpace,
+    ];
+  }
+
+  List<Widget> _bottom() {
+    if (!_branding.isActive) return const [];
+    return [
+      28.verticalSpace,
+      const Center(child: PoweredByRumara()),
+      24.verticalSpace,
+    ];
+  }
+
   @override
   void dispose() {
+    ResidenceBrandingController.instance.branding.removeListener(_onBranding);
     _nrpController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -190,47 +249,7 @@ class _LoginPageState extends State<LoginPage> {
                     padding: EdgeInsets.symmetric(horizontal: 24.w),
                     child: Column(
                       children: [
-                        // Top section with logo and title
-                        30.verticalSpace,
-
-                        // Shield logo
-                        Container(
-                          width: 80.w,
-                          height: 80.h,
-                          padding: EdgeInsets.all(16.r),
-                          decoration: const BoxDecoration(
-                            // color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: BrandLogo(
-                            BrandingController.instance.logo,
-                          ),
-                        ),
-
-                        // SizedBox(height: 40.h),
-
-                        // Title
-                        Text(
-                          'Masuk Ke Akun\nAnda',
-                          textAlign: TextAlign.center,
-                          style: TS.headlineLarge.copyWith(
-                            color: Colors.white,
-                            height: 1.2,
-                          ),
-                        ),
-
-                        16.verticalSpace,
-
-                        // Subtitle
-                        Text(
-                          'Masukkan NRP dan password untuk masuk ke aplikasi',
-                          textAlign: TextAlign.center,
-                          style: TS.bodyLarge.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-
-                        30.verticalSpace,
+                        ..._top(),
 
                         // Form Section
                         Container(
@@ -406,6 +425,7 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                         ),
+                        ..._bottom(),
                       ],
                     ),
                   )

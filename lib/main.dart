@@ -52,6 +52,8 @@ import 'core/security/security_manager.dart';
 import 'core/di/injection.dart';
 import 'core/navigation/app_navigator_key.dart';
 import 'core/design/colors.dart';
+import 'core/branding/residence_brand_widgets.dart';
+import 'core/branding/residence_branding_controller.dart';
 import 'core/design/branding_config.dart';
 import 'core/design/theme_builder.dart';
 import 'core/design/theme_controller.dart';
@@ -637,15 +639,38 @@ ThemeMode _toThemeMode(ThemeBrightness brightness) {
   }
 }
 
-class _AuthGate extends StatelessWidget {
+class _AuthGate extends StatefulWidget {
   const _AuthGate();
+
+  @override
+  State<_AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<_AuthGate> {
+  late final Future<String?> _token = _prepare();
+  bool _splash = false;
+
+  Future<String?> _prepare() async {
+    final token = await SecurityManager.readSecurely(AppConstants.tokenKey);
+    await ResidenceBrandingController.instance.load();
+    if (ResidenceBrandingController.instance.branding.value.isActive) {
+      if (mounted) setState(() => _splash = true);
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      if (mounted) setState(() => _splash = false);
+    }
+    return token;
+  }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<String?>(
-      future: SecurityManager.readSecurely(AppConstants.tokenKey),
+      future: _token,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
+          final branding = ResidenceBrandingController.instance.branding.value;
+          if (_splash && branding.isActive) {
+            return CoSecuritySplash(branding: branding);
+          }
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );

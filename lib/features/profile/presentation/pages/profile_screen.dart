@@ -16,6 +16,40 @@ import 'theme_picker_screen.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/pages/change_password_page.dart';
 import '../../../../shared/widgets/rumara_app_bar.dart';
+import '../../../../core/branding/residence_brand_widgets.dart';
+import '../../../../core/branding/residence_branding.dart';
+import '../../../../core/branding/residence_branding_controller.dart';
+
+class _BrandFooter extends StatelessWidget {
+  const _BrandFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ResidenceBranding>(
+      valueListenable: ResidenceBrandingController.instance.branding,
+      builder: (context, branding, _) {
+        if (!branding.isActive) return const SizedBox.shrink();
+        return Padding(
+          padding: EdgeInsets.only(top: 8.h, bottom: 12.h),
+          child: Column(
+            children: [
+              const PoweredByRumara(),
+              SizedBox(height: 6.h),
+              Text(
+                '${branding.title} · Ditenagai RUMARA',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: const Color(0xFF56627A),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
 
 /// Layar utama profil yang menampilkan informasi singkat dan menu-menu profil
 class ProfileScreen extends StatelessWidget {
@@ -250,6 +284,7 @@ class ProfileScreenView extends StatelessWidget {
                               ),
 
                               SizedBox(height: 20.h),
+                              const _BrandFooter(),
                             ],
                           ),
                         ),

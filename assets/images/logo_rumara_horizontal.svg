@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="590" height="172" viewBox="0 14 590 172">
+    <defs>
+        <linearGradient id="g" x1="40" y1="28" x2="165" y2="178" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#2EC5F0" />
+            <stop offset="0.5" stop-color="#3E7BE6" />
+            <stop offset="1" stop-color="#7A45DA" />
+        </linearGradient>
+    </defs>
+    <g transform="translate(-30,0)">
+        <g fill="none" stroke="url(#g)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M128 172 H146 Q158 172 158 160 V88 Q158 81 152 76 L107 39 Q100 33 93 39 L48 76 Q42 81 42 88 V160 Q42 172 54 172 H60 Q72 172 72 160 V124 Q72 106 90 106 H108 Q128 106 128 124 Q128 141 108 141 H95 L128 172" />
+            <g stroke-width="7.5">
+                <path d="M150 26 A24 24 0 0 1 174 50" />
+                <path d="M150 38 A12 12 0 0 1 162 50" />
+            </g>
+        </g>
+        <circle cx="150" cy="50" r="5" fill="url(#g)" />
+        <g fill="url(#g)">
+            <rect x="89" y="62" width="10" height="10" rx="2.5" />
+            <rect x="101" y="62" width="10" height="10" rx="2.5" />
+            <rect x="89" y="74" width="10" height="10" rx="2.5" />
+            <rect x="101" y="74" width="10" height="10" rx="2.5" />
+        </g>
+    </g>
+    <g font-family="sans-serif" font-weight="600" font-size="76" fill="#0B1E33" text-anchor="middle">
+        <text x="215" y="128">R</text>
+        <text x="281" y="128">U</text>
+        <text x="347" y="128">M</text>
+        <text x="479" y="128">R</text>
+    </g>
+    <g fill="none" stroke="#0B1E33" stroke-width="7.6">
+        <path d="M390 128 L413 81 L436 128" />
+        <path d="M522 128 L545 81 L568 128" />
+    </g>
+    <circle cx="413" cy="114" r="5.5" fill="#2EC5F0" />
+    <circle cx="545" cy="114" r="5.5" fill="#2EC5F0" />
+</svg>
