@@ -67,6 +67,8 @@ import '../../../../core/services/location_service.dart';
 import '../../../shift/data/datasources/shift_remote_data_source.dart';
 import '../../../schedule/data/datasources/schedule_remote_data_source.dart';
 import '../../../schedule/domain/repositories/schedule_repository.dart';
+import '../../../keluar_wilayah/keluar_wilayah_banner.dart';
+import '../../../keluar_wilayah/keluar_wilayah_controller.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -441,6 +443,7 @@ class __HomePageViewState extends State<_HomePageView> {
     setState(() => _refreshTick++);
     _loadGateAccess();
     unawaited(ResidenceBrandingController.instance.refresh());
+    unawaited(KeluarWilayahController.instance.refresh());
     await Future.wait([
       _loadUnreadCount(),
       next.timeout(const Duration(seconds: 20), onTimeout: () => bloc.state),
@@ -887,6 +890,7 @@ class __HomePageViewState extends State<_HomePageView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        const KeluarWilayahBanner(),
                         SecurityShiftCard(
                           attendanceInfo: state.attendanceInfo,
                           isPengawas: state.userRole == UserRole.pengawas,

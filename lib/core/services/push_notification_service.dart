@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:system_alert_window/system_alert_window.dart';
 import '../../core/navigation/app_navigator_key.dart';
+import '../../features/keluar_wilayah/keluar_wilayah_controller.dart';
+import '../../features/keluar_wilayah/keluar_wilayah_page.dart';
 import '../../shared/widgets/panic_button_popup.dart';
 import '../../features/panic_button/data/models/panic_button_mobile_response_model.dart';
 
@@ -58,6 +60,8 @@ class PushNotificationService {
             final type = data['type']?.toString();
             if (type == 'panic_button') {
               _showPanicButtonPopup(data);
+            } else if (type == 'keluar_area') {
+              _openKeluarWilayah();
             }
           }
         } catch (_) {
@@ -177,6 +181,12 @@ class PushNotificationService {
       return;
     }
     
+    if (type == 'keluar_area') {
+      await Future.delayed(const Duration(milliseconds: 500));
+      _openKeluarWilayah();
+      return;
+    }
+
     // Handle other notification types if needed
     print('ℹ️ [PushNotification] Regular notification opened app');
   }
@@ -191,8 +201,26 @@ class PushNotificationService {
       return;
     }
 
+    if (type == 'keluar_area') {
+      KeluarWilayahController.instance.refresh();
+    }
+
     // Handle regular notification
     await _showForegroundNotification(message);
+  }
+
+  void _openKeluarWilayah({int retryCount = 0}) {
+    final context = AppNavigatorKey.navigatorKey.currentContext;
+    if (context == null) {
+      if (retryCount < 10) {
+        Future.delayed(const Duration(milliseconds: 500), () => _openKeluarWilayah(retryCount: retryCount + 1));
+      }
+      return;
+    }
+    KeluarWilayahController.instance.refresh().whenComplete(() {
+      final current = AppNavigatorKey.navigatorKey.currentContext;
+      if (current != null) KeluarWilayahPage.open(current);
+    });
   }
 
   void _showPanicButtonPopup(Map<String, dynamic> data) {
@@ -343,6 +371,7 @@ class PushNotificationService {
       title,
       body,
       details,
+      payload: jsonEncode(message.data),
     );
   }
 
