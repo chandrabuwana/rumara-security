@@ -19,19 +19,29 @@
 
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
-    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NOTIFICATION_POLICY"
+        tools:node="remove" />
 
     <uses-permission android:name="android.permission.VIBRATE" />
     
     <!-- Biometric authentication permissions -->
-    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    <uses-permission
+        android:name="android.permission.USE_FINGERPRINT"
+        tools:node="remove" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     
-    <!-- Device info permissions -->
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Not used by the app; removed so merged plugin manifests can't re-add it -->
+    <uses-permission
+        android:name="android.permission.READ_PHONE_STATE"
+        tools:node="remove" />
     
     <!-- Camera and storage permissions for attendance and panic button features -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Added by camera_android_camerax for video; the app only captures photos (enableAudio: false) -->
+    <uses-permission
+        android:name="android.permission.RECORD_AUDIO"
+        tools:node="remove" />
     <!-- Storage permissions for downloading images (Android < 10) -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28" tools:ignore="ScopedStorage" />

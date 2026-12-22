@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import '../network/api_log_interceptor.dart';
@@ -32,8 +33,11 @@ Future<void> configureDependencies() async {
   // Function init() akan di-generate di injection.config.dart
   await init(getIt);
   
-  // Setup API log interceptor setelah dependencies diinisialisasi
-  _setupApiLogInterceptor();
+  // Setup API log interceptor setelah dependencies diinisialisasi.
+  // Debug only: it persists headers (incl. Authorization) and bodies unencrypted.
+  if (kDebugMode) {
+    _setupApiLogInterceptor();
+  }
   
   _isInitialized = true;
   print('✅ Dependency Injection Container ready');

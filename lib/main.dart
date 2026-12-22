@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:developer' as developer;
 import 'core/utils/logger.dart';
@@ -353,6 +354,36 @@ void main() async {
   try {
     final prefs = await SharedPreferences.getInstance();
     await ThemeController.instance.loadFrom(prefs);
+
+    // Debug only: keep Chucker notifications visible for 10s (its maximum)
+    // instead of the 2s default, by seeding its persisted settings.
+    if (kDebugMode) {
+      const key = 'chucker_settings';
+      const defaults = <String, dynamic>{
+        'apiThresholds': 100,
+        'duration': 10,
+        'httpMethod': 0,
+        'language': 0,
+        'notificationAlignment': [0.0, 1.0],
+        'positionBottom': 0.0,
+        'positionLeft': 0.0,
+        'positionRight': 0.0,
+        'positionTop': 0.0,
+        'showDeleteConfirmDialog': true,
+        'showNotification': true,
+        'showRequestsStats': true,
+        'offsetBegin': [0.0, 1.5],
+        'offsetEnd': [0.0, 0.0],
+      };
+      final raw = prefs.getString(key);
+      if (raw == null) {
+        await prefs.setString(key, jsonEncode(defaults));
+      } else {
+        final settings = jsonDecode(raw) as Map<String, dynamic>;
+        settings['duration'] = 10;
+        await prefs.setString(key, jsonEncode(settings));
+      }
+    }
   } catch (e) {
     debugPrint('⚠️ [Main] Failed to load theme prefs: $e');
   }
@@ -407,6 +438,7 @@ class _GuardifyAppState extends State<GuardifyApp> {
             final controller = ThemeController.instance;
             return MaterialApp(
               navigatorKey: AppNavigatorKey.navigatorKey,
+              scaffoldMessengerKey: AppNavigatorKey.messengerKey,
               title: BrandingController.instance.appTitle,
               debugShowCheckedModeBanner: false,
               theme: ThemeBuilder.lightOf(

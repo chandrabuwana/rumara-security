@@ -68,7 +68,7 @@ abstract class InjectionModule {
           }
 
           // Log khusus untuk AssessmentDetail endpoint
-          if (options.path.contains('AssesmentDetail')) {
+          if (kDebugMode && options.path.contains('AssesmentDetail')) {
             print('🎯 === ASSESSMENT DETAIL REQUEST ===');
             print('🎯 URL: ${options.uri}');
             print('🎯 Method: ${options.method}');
@@ -78,7 +78,7 @@ abstract class InjectionModule {
           }
           
           // Log untuk Areas/list untuk debugging timeout
-          if (options.path.contains('Areas/list')) {
+          if (kDebugMode && options.path.contains('Areas/list')) {
             options.extra['start_time'] = DateTime.now();
             print('📍 === AREAS/LIST REQUEST ===');
             print('📍 URL: ${options.uri}');
@@ -107,22 +107,33 @@ abstract class InjectionModule {
             await SecurityManager.deleteSecurely(AppConstants.refreshTokenKey);
 
             final navigator = AppNavigatorKey.navigatorKey.currentState;
-            if (navigator != null) {
-              navigator.pushNamedAndRemoveUntil('/login', (route) => false);
-              if (response.headers.value('session-replaced') == 'true') {
-                final messenger =
-                    ScaffoldMessenger.maybeOf(navigator.context);
-                messenger?.showSnackBar(
-                  const SnackBar(
-                    content: Text('Sesi berakhir. Akun Anda masuk di perangkat lain.'),
+            final sessionReplaced =
+                response.headers.value('session-replaced') == 'true';
+            final data = response.data;
+            final serverMessage = data is Map && data['Message'] is String
+                ? data['Message'] as String
+                : null;
+            navigator?.pushNamedAndRemoveUntil('/login', (route) => false);
+            // Defer until the login route is built so the snackbar
+            // lands on the new Scaffold, not the one being removed.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              AppNavigatorKey.messengerKey.currentState?.showSnackBar(
+                SnackBar(
+                  content: Text(
+                    (serverMessage != null && serverMessage.isNotEmpty)
+                        ? serverMessage
+                        : sessionReplaced
+                            ? 'Sesi berakhir. Akun Anda masuk di perangkat lain.'
+                            : 'Sesi berakhir. Silakan masuk kembali.',
                   ),
-                );
-              }
-            }
+                ),
+              );
+            });
           }
 
           // Log response untuk AssessmentDetail
-          if (response.requestOptions.path.contains('AssesmentDetail')) {
+          if (kDebugMode &&
+              response.requestOptions.path.contains('AssesmentDetail')) {
             print('✅ === ASSESSMENT DETAIL RESPONSE ===');
             print('✅ Status Code: ${response.statusCode}');
             print('✅ Response Data: ${response.data}');
@@ -130,7 +141,7 @@ abstract class InjectionModule {
           }
           
           // Log response untuk Areas/list
-          if (response.requestOptions.path.contains('Areas/list')) {
+          if (kDebugMode && response.requestOptions.path.contains('Areas/list')) {
             final startTime = response.requestOptions.extra['start_time'] as DateTime?;
             final duration = startTime != null 
                 ? DateTime.now().difference(startTime) 
@@ -145,7 +156,8 @@ abstract class InjectionModule {
         },
         onError: (error, handler) async {
           // Log error untuk AssessmentDetail
-          if (error.requestOptions.path.contains('AssesmentDetail')) {
+          if (kDebugMode &&
+              error.requestOptions.path.contains('AssesmentDetail')) {
             print('❌ === ASSESSMENT DETAIL ERROR ===');
             print('❌ Error: ${error.message}');
             print('❌ Response: ${error.response?.data}');
@@ -157,17 +169,16 @@ abstract class InjectionModule {
     );
 
     // Logging Interceptor (for debugging)
-    dio.interceptors.add(
-      LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        error: true,
-        requestHeader: true,
-        responseHeader: false,
-      ),
-    );
-
     if (kDebugMode) {
+      dio.interceptors.add(
+        LogInterceptor(
+          requestBody: true,
+          responseBody: true,
+          error: true,
+          requestHeader: true,
+          responseHeader: false,
+        ),
+      );
       dio.interceptors.add(ChuckerDioInterceptor());
     }
 

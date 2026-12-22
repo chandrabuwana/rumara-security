@@ -1106,6 +1106,7 @@ class _CameraCapturePageState extends State<_CameraCapturePage> {
     _controller = CameraController(
       widget.cameras[index],
       ResolutionPreset.high,
+      enableAudio: false,
     );
     _isControllerCreated = true;
     _initializeControllerFuture = _controller.initialize();
