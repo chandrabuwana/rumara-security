@@ -284,7 +284,7 @@ class _WalkInFormViewState extends State<_WalkInFormView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    unit.label,
+                    unit.labelLengkap,
                     style: TextStyle(
                         fontWeight: FontWeight.w700, color: neutral90),
                   ),
@@ -346,7 +346,7 @@ class _WalkInFormViewState extends State<_WalkInFormView> {
                     (item) => ListTile(
                       dense: true,
                       leading: Icon(Icons.home_outlined, color: primaryColor),
-                      title: Text(item.label),
+                      title: Text(item.labelLengkap),
                       subtitle: Text(
                         '${item.residentName ?? 'Belum ada penghuni'} · ${item.accountCount} akun',
                       ),

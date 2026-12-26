@@ -330,6 +330,7 @@ class VisitorUnitChoice {
     required this.label,
     this.residentName,
     this.accountCount = 0,
+    this.rtRw,
   });
 
   factory VisitorUnitChoice.fromJson(Map<String, dynamic> json) {
@@ -338,6 +339,7 @@ class VisitorUnitChoice {
       label: GateJson.text(json, 'Label') ?? '-',
       residentName: GateJson.text(json, 'ResidentName'),
       accountCount: GateJson.integer(json, 'AccountCount'),
+      rtRw: GateJson.text(json, 'RtRw'),
     );
   }
 
@@ -345,6 +347,10 @@ class VisitorUnitChoice {
   final String label;
   final String? residentName;
   final int accountCount;
+  final String? rtRw;
+
+  String get labelLengkap =>
+      (rtRw ?? '').trim().isEmpty ? label : '$label · ${rtRw!.trim()}';
 }
 
 class WalkInDraft {
